@@ -306,6 +306,10 @@ abstract class Shinigami :
             val currentCursor = cursor
             val response = getApi { apiBase ->
                 "$apiBase/v1/chapter/${manga.url}/list".toHttpUrl().newBuilder()
+                    // Maksimum yang diterima API (2001+ ditolak 400): satu GET
+                    // memuat sampai 2000 chapter, cursor tetap jadi pengaman
+                    // untuk seri yang lebih panjang dari itu.
+                    .addQueryParameter("limit", "2000")
                     .apply { currentCursor?.let { addQueryParameter("cursor", it) } }
                     .build()
             }
